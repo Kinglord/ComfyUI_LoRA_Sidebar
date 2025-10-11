@@ -3118,10 +3118,17 @@ print(f"\n\033[1;34m[LoRA Sidebar]:\033[0m Starting initial cache build...")
 
 # Create and run a new event loop to execute our async cache builder
 try:
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
-    loop.run_until_complete(build_initial_cache())
-    loop.close()
+    running_loop = asyncio.get_running_loop()
+    running_loop.create_task(build_initial_cache())
+except RuntimeError:
+    try:
+        tmp_loop = asyncio.new_event_loop()
+        tmp_loop.run_until_complete(build_initial_cache())
+    except Exception as e:
+        print(f"\033[91m[LoRA Sidebar]: Error building cache: {str(e)}\033[0m")
+    finally:
+        if tmp_loop is not None:
+            tmp_loop.close()
 except Exception as e:
     print(f"\033[91m[LoRA Sidebar]: Error building cache: {str(e)}\033[0m")
 
